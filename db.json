@@ -1,0 +1,7 @@
+{
+  "users": [
+    { "id": "1", "name": "Ali", "role": "Tester" },
+    { "id": "2", "name": "Sara", "role": "Developer" },
+    { "id": "3", "name": "Hira", "role": "Analyst" }
+  ]
+}
