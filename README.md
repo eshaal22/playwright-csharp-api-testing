@@ -15,9 +15,9 @@ Base URL: `http://127.0.0.1:3000`
 | File | HTTP Method | Operation | Description |
 | --- | --- | --- | --- |
 | `PostAPI.cs` | `POST` | Create | Adds new users to `/users`, skipping names that already exist |
-| `Getapi.cs` | `GET` | Read | Fetches `/users/1` and checks the status and name |
-| `put.cs` | `PUT` | Full update | Replaces all fields of `/users/1` |
-| `modify.cs` | `PATCH` | Partial update | Finds the user named "Hira" and updates only the name |
+| `Getapi.cs` | `GET` | Read | Fetches `/users/1` and expects `200` and the name `Ali` |
+| `put.cs` | `PUT` | Full update | Replaces `/users/1` with `Ali Updated`, `Senior Tester` |
+| `modify.cs` | `PATCH` | Partial update | Finds "Hira" (`/users/3`) and changes only the name to `Hira Khan` |
 | `delete.cs` | `DELETE` | Delete | Removes `/users/2` and expects `200` or `204` |
 
 ## 🛠️ Tech Stack & Project Structure
@@ -54,7 +54,7 @@ dotnet restore
 
 **2. Check the starting data**
 
-The tests change `db.json`, so make sure it contains this before each full run:
+The tests change `db.json`, so make sure it contains this before each run:
 
 ```json
 {
@@ -78,9 +78,53 @@ npx json-server@1.0.0-beta.15 db.json --port 3000
 # All tests
 dotnet test
 
-# A single test
+# GET
+dotnet test --filter "FullyQualifiedName~APITest_GetResponse"
+
+# PUT
+dotnet test --filter "FullyQualifiedName~put"
+
+# PATCH
+dotnet test --filter "FullyQualifiedName~modify"
+
+# DELETE
 dotnet test --filter "FullyQualifiedName~APITest_DeleteUser"
 ```
+
+## 🧪 Test Results (JSON Outputs)
+
+The `users` data in `db.json` after running these tests one at a time, in this order, from the starting data.
+
+**1. After `PUT`** (`put.cs`): user `1` is replaced
+
+```json
+[
+  { "id": "1", "name": "Ali Updated", "role": "Senior Tester" },
+  { "id": "2", "name": "Sara", "role": "Developer" },
+  { "id": "3", "name": "Hira", "role": "Analyst" }
+]
+```
+
+**2. After `PATCH`** (`modify.cs`): user `3` has a new name and the same role
+
+```json
+[
+  { "id": "1", "name": "Ali Updated", "role": "Senior Tester" },
+  { "id": "2", "name": "Sara", "role": "Developer" },
+  { "id": "3", "name": "Hira Khan", "role": "Analyst" }
+]
+```
+
+**3. After `DELETE`** (`delete.cs`): user `2` is removed
+
+```json
+[
+  { "id": "1", "name": "Ali Updated", "role": "Senior Tester" },
+  { "id": "3", "name": "Hira Khan", "role": "Analyst" }
+]
+```
+
+A full `dotnet test` run also includes `POST`, so its final `db.json` contains more users.
 
 ## 🩺 Troubleshooting
 
