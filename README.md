@@ -1,52 +1,60 @@
-# 🎭 Playwright API Tests
+# 🎭 Playwright C# API Testing
 
-API tests for a REST `users` resource, written in C# with Playwright and NUnit. They run against a local mock API served by json-server.
-
-## ✨ Key Features
-
-- **CRUD coverage:** one test each for `GET`, `POST`, `PUT`, `PATCH`, and `DELETE`
-- **API-only testing:** uses Playwright's `APIRequestContext`, so no browser install is needed
-- **Response checks:** asserts status codes, plus the returned `name` field in the `GET` test
-- **Duplicate-safe `POST`:** skips users whose names already exist
-- **Local mock backend:** data lives in a single `db.json` file
-
-## 🛠️ Tech Stack
-
+![C#](https://img.shields.io/badge/C%23-239120)
 ![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-1.66.1-2EAD33)
 ![NUnit](https://img.shields.io/badge/NUnit-4.3.2-22B14C)
-![json-server](https://img.shields.io/badge/json--server-1.0.0--beta.15-333333)
+![JSON Server](https://img.shields.io/badge/JSON%20Server-1.0.0--beta.15-333333)
 
-## 📁 Project Structure
+Automated REST API CRUD tests using Playwright for .NET and NUnit, run against a local JSON Server mock API.
+
+## 🔄 CRUD Operations
+
+Base URL: `http://127.0.0.1:3000`
+
+| File | HTTP Method | Operation | Description |
+| --- | --- | --- | --- |
+| `PostAPI.cs` | `POST` | Create | Adds new users to `/users`, skipping names that already exist |
+| `Getapi.cs` | `GET` | Read | Fetches `/users/1` and checks the status and name |
+| `put.cs` | `PUT` | Full update | Replaces all fields of `/users/1` |
+| `modify.cs` | `PATCH` | Partial update | Finds the user named "Hira" and updates only the name |
+| `delete.cs` | `DELETE` | Delete | Removes `/users/2` and expects `200` or `204` |
+
+## 🛠️ Tech Stack & Project Structure
+
+- **Language:** C# / .NET 10
+- **API client:** Microsoft.Playwright (`APIRequest`)
+- **Test framework:** NUnit
+- **Mock API:** JSON Server
 
 ```text
-api-s/
-├── Getapi.cs       # GET /users/1
-├── PostAPI.cs      # POST /users
-├── put.cs          # PUT /users/1
-├── modify.cs       # PATCH /users/{id}
-├── delete.cs       # DELETE /users/2
-├── UnitTest1.cs    # Default NUnit template test
-├── db.json         # Mock API data
-├── api-s.csproj    # Target framework and packages
+playwright-csharp-api-testing/
+├── PostAPI.cs      # POST test
+├── Getapi.cs       # GET test
+├── put.cs          # PUT test
+├── modify.cs       # PATCH test
+├── delete.cs       # DELETE test
+├── UnitTest1.cs    # Default starter test
+├── db.json         # Mock database (users)
+├── api-s.csproj    # Project file
 └── api-s.slnx      # Solution file
 ```
 
-## 🚀 Setup & Installation
+## 🚀 Setup & Running Tests
 
 **Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download) and [Node.js](https://nodejs.org/)
 
-**1. Clone the repository and restore packages**
+**1. Clone and restore**
 
 ```bash
-git clone https://github.com/eshaal22/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/eshaal22/playwright-csharp-api-testing.git
+cd playwright-csharp-api-testing
 dotnet restore
 ```
 
-**2. Set the starting data**
+**2. Check the starting data**
 
-The tests change `db.json`, so replace its contents with this before each full run:
+The tests change `db.json`, so make sure it contains this before each full run:
 
 ```json
 {
@@ -58,39 +66,41 @@ The tests change `db.json`, so replace its contents with this before each full r
 }
 ```
 
-**3. Start the mock API** and leave it running
+**3. Start JSON Server** and leave it running
 
 ```bash
-npx json-server@1.0.0-beta.15 db.json
+npx json-server@1.0.0-beta.15 db.json --port 3000
 ```
 
 **4. Run the tests** in a second terminal
 
 ```bash
+# All tests
 dotnet test
+
+# A single test
+dotnet test --filter "FullyQualifiedName~APITest_DeleteUser"
 ```
 
-No `.env` file is needed. The tests expect the API at `http://127.0.0.1:3000`.
+## 🩺 Troubleshooting
 
-## 📸 Usage / Screenshots
+**`EADDRINUSE`: port 3000 is busy**
 
-Run a single test by name:
+JSON Server may already be running in another terminal; stop it with `Ctrl+C`. Otherwise, find and stop the process (Windows):
 
-```bash
-dotnet test --filter "Name=APITest_GetResponse"
+```powershell
+netstat -ano | findstr :3000
+taskkill /PID <PID> /F
 ```
 
-| Test | Request |
-| --- | --- |
-| `APITest_GetResponse` | `GET /users/1` |
-| `APITest_PostResponse` | `POST /users` |
-| `APITest_PutUser` | `PUT /users/1` |
-| `APITest_ModifyName` | `PATCH /users/{id}` |
-| `APITest_DeleteUser` | `DELETE /users/2` |
+**`404 Not Found`**
 
-![Test Results](assets/test-results.png)
-![Mock API](assets/mock-api.png)
+The user isn't in `db.json`, usually because an earlier run deleted user `2`. Restore the starting data from step 2, and make sure every user has an `id`, written as a string (`"2"`, not `2`) to match the tests.
+
+**`json-server` is not recognized**
+
+It isn't installed globally. Run it through `npx`, as in step 3.
 
 ## 👤 Author
 
-**Eshaal Atif** — GitHub: [@eshaal22](https://github.com/eshaal22)
+**Eshaal Atif** — [github.com/eshaal22](https://github.com/eshaal22)
